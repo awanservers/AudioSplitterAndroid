@@ -38,7 +38,19 @@ jobs:
       # signingConfigs.release di android/app/build.gradle.kts ke sana.
       # Selama secret kosong workflow ini tetap hijau dengan debug signing.
       - name: Build APK (release, arm64 saja)
-        run: flutter build apk --release --target-platform android-arm64
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter build apk --release --target-platform android-arm64 2>&1 | tee /tmp/build.log
+
+      # Log CI tidak selalu bisa dibuka tanpa login; tampilkan baris
+      # error kunci sebagai annotation supaya penyebab gagal terbaca.
+      - name: Tampilkan error build
+        if: failure()
+        shell: bash
+        run: |
+          grep -iE "error:|e: |FAILURE|What went wrong|Caused by|exception|not found|No such" /tmp/build.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+          tail -20 /tmp/build.log | while IFS= read -r line; do echo "::error::tail: $line"; done
 
       - name: Rename APK
         id: rename
