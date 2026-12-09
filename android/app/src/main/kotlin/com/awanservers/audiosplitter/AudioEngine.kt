@@ -2,6 +2,7 @@ package com.awanservers.audiosplitter
 
 import android.content.ContentValues
 import android.content.Context
+import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -483,7 +484,7 @@ class AudioEngine(
             var sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
                 format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             } else 44100
-            var pcmEncoding = MediaFormat.ENCODING_PCM_16BIT
+            var pcmEncoding = AudioFormat.ENCODING_PCM_16BIT
 
             val endUs = endSec?.let { (it * 1_000_000).toLong() }
             var inputDone = false
@@ -578,7 +579,7 @@ class AudioEngine(
         endSec: Double?,
         onPcm: (ShortArray, Int, Int, Int, Double) -> Unit,
     ) {
-        val bytesPerSample = if (pcmEncoding == MediaFormat.ENCODING_PCM_FLOAT) 4 else 2
+        val bytesPerSample = if (pcmEncoding == AudioFormat.ENCODING_PCM_FLOAT) 4 else 2
         val frameBytes = bytesPerSample * channels
         if (frameBytes <= 0) return
         val totalFrames = info.size / frameBytes
@@ -602,7 +603,7 @@ class AudioEngine(
         buffer.limit(info.offset + (skipFrames + frames) * frameBytes)
         val slice = buffer.slice().order(ByteOrder.nativeOrder())
         val pcm = ShortArray(frames * channels)
-        if (pcmEncoding == MediaFormat.ENCODING_PCM_FLOAT) {
+        if (pcmEncoding == AudioFormat.ENCODING_PCM_FLOAT) {
             val floats = slice.asFloatBuffer()
             for (i in pcm.indices) {
                 pcm[i] = (floats.get(i) * 32767f)
